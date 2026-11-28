@@ -29,6 +29,14 @@ jobs:
         run: |
           mkdir -p _site
           unzip -oq justzkan-github-pages.zip -d _site
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("_site/src/voyage.js")
+          text = p.read_text()
+          text = text.replace('src="/assets/', 'src="./assets/')
+          text = text.replace("pictures[key]=image;", "pictures[key]=image;if(key==='deck'){loaded=true;schedule();}else if(loaded){schedule();}")
+          p.write_text(text)
+          PY
           test -f _site/index.html
           test -f _site/assets/site/command-deck.jpg
       - name: Configure Pages
